@@ -93,25 +93,61 @@ const setTxt = s => (s[0] ? s[0] + ' kg × ' : '') + s[1];
 const videosFor = (id, ex = '') => { const v = VIDEOS[BY[id]?.of || id] || [], k = /abduct/i.test(ex) ? 'Abductor' : /adduct/i.test(ex) ? 'Adductor' : ''; return ex && v.length > 1 ? [v.find(x => x[1] === k) || v[0]] : v; };
 const videoLinks = (id, ex) => videosFor(id, ex).map(([v,t]) => `<a class="link vid" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${v}">${!ex && t ? 'Watch: ' + t.toLowerCase() : 'Watch video'}</a>`).join('');
 const progName = p => `${p.who}’s ${p.n}`;
+// Personal programme. A QR code opens the map with ?p=women-3-day; the phone remembers the programme and first name.
+// Without either, the map shows no programmes.
+const MINE = 'district-a-mine';
+let mine = {}; try { mine = JSON.parse(localStorage.getItem(MINE) || '{}') || {}; } catch {}
+const keepMine = () => { try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch {} };
+// The member stays on the version they were given (mine.v). &v= puts them on a set version, for coaches.
+// The address then keeps &from=, used only if the phone has forgotten, so a home screen link finds the right version.
+const ask = new URLSearchParams(location.search), asked = (ask.get('p') || '').toLowerCase(), has = (s,v) => versionsOf(s).some(([p]) => p.v === v);
+if (mine.p && !mine.v) mine.v = FIRST; // saved before versions existed
+if (versionsOf(asked).length) {
+  const set = ask.get('v'), from = ask.get('from');
+  if (has(asked, set)) { if (mine.p !== asked || mine.v !== set) delete mine.prev; mine.p = asked; mine.v = set; }
+  else if (mine.p !== asked) { mine.p = asked; mine.v = has(asked, from) ? from : versionsOf(asked)[0][0].v; delete mine.prev; }
+}
+const keepLink = () => { if (mine.p) try { history.replaceState(null, '', `?p=${mine.p}&from=${mine.v}`); } catch {} };
+if (mine.p) { keepMine(); keepLink(); }
+const myProg = () => { const vs = versionsOf(mine.p); return vs.length ? (vs.find(([p]) => p.v === mine.v) || vs[0])[1] : -1; };
+function switchTo(v, prev) { mine.v = v; if (prev) mine.prev = prev; else delete mine.prev; keepMine(); keepLink(); openProg(myProg()); toast(`You’re on the ${monthOf(v)} version`); }
+function versionNote(p) {
+  const top = versionsOf(slug(p))[0][0];
+  if (top.v > p.v) return `<div class="alert" style="display:grid;gap:10px"><b>There’s a newer version, ${monthOf(top.v)}</b><span>${esc(top.note)}</span><span>You can stay on yours for as long as you like.</span><div><button class="p" style="color:#fff" data-to="${top.v}">Switch to the new one</button></div></div>`;
+  return mine.prev ? `<div><button class="t s" data-back="1">Go back to my ${monthOf(mine.prev)} version</button></div>` : '';
+}
+const myTitle = () => mine.name ? `${mine.name}’s programme` : 'My programme';
+function drawMine() { $('progs').hidden = myProg() < 0; $('progs').textContent = myTitle(); }
+function askName() {
+  $('dl').innerHTML = `<h2>${mine.name ? 'Change your name' : 'Welcome to District A'}</h2><p>${mine.name ? 'This only changes on your phone.' : `You’re on the <b>${esc(progName(PROGRAMMES[myProg()]))}</b> programme. What’s your first name?`}</p>
+    <form style="display:grid;gap:12px"><input id="myname" maxlength="20" placeholder="First name" aria-label="First name" autocomplete="given-name" value="${esc(mine.name || '')}"><button class="p">${mine.name ? 'Save' : 'See my programme'}</button></form><p class="s dim">Your name stays on this phone. We don’t collect it.</p>`;
+  $('dl').onclick = null;
+  $('dl').querySelector('form').onsubmit = e => { e.preventDefault(); mine.name = $('myname').value.trim(); keepMine(); drawMine(); openProg(myProg()); };
+  if (!$('dlg').open) $('dlg').showModal();
+}
 function inProgs(id) {
-  const base = BY[id].of || id, hits = PROGRAMMES.flatMap((p,i) => { const d = p.days.findIndex(d => d.x.some(x => x[1] === base)); return d < 0 ? [] : [[i,d,progName(p)]]; });
-  return hits.length ? `<div style="display:grid;gap:8px"><h3>Used in these programmes</h3><div class="row">${hits.map(h => `<button data-pr="${h[0]},${h[1]}">${esc(h[2])}</button>`).join('')}</div></div>` : '';
+  const base = BY[id].of || id, hits = PROGRAMMES.flatMap((p,i) => { if (i !== myProg()) return []; const d = p.days.findIndex(d => d.x.some(x => x[1] === base)); return d < 0 ? [] : [[i,d,progName(p)]]; });
+  return hits.length ? `<div style="display:grid;gap:8px"><h3>In your programme</h3><div class="row">${hits.map(h => `<button data-pr="${h[0]},${h[1]}">${esc(PROGRAMMES[h[0]].days[h[1]].t)}</button>`).join('')}</div></div>` : '';
 }
 function openProg(i, day = 0) {
   S.prog = i; save(); const p = PROGRAMMES[i] || PROGRAMMES[0], d = p.days[day], shown = x => BY[x[1]] && !gone(x[1]);
-  $('dl').innerHTML = `<div class="row" style="flex-wrap:nowrap;align-items:start"><h2>Programmes</h2><button data-x="1">Close</button></div>
-    ${['Men','Women'].map(w => `<div class="row"><b style="width:64px">${w}</b>${PROGRAMMES.map((q,k) => q.who === w ? `<button data-pr="${k},0" aria-pressed="${k === i}">${esc(q.n)}</button>` : '').join('')}</div>`).join('')}
+  $('dl').innerHTML = `<div class="row" style="flex-wrap:nowrap;align-items:start"><h2>${esc(myTitle())}</h2><button data-x="1">Close</button></div>
+    <p class="dim">${esc(progName(p))}, ${esc(p.focus.toLowerCase())}. ${monthOf(p.v)} version.</p>
+    ${versionNote(p)}
     ${p.days.length > 1 ? `<div class="row">${p.days.map((q,k) => `<button data-pr="${i},${k}" aria-pressed="${k === day}">${esc(q.t.split(':')[0])}</button>`).join('')}</div>` : ''}
     <div class="row"><h3 class="grow">${esc(d.t)}</h3><button class="p" data-map="1">Show on map</button></div>
-    <div class="list">${d.x.map(x => `<div style="display:grid;gap:8px"><div class="row" style="flex-wrap:nowrap;align-items:start"><b class="grow">${esc(x[0])}</b><span class="dim s" style="flex:none">${x[2] === '-' ? '' : esc(x[2]) + ' × '}${esc(x[3])}</span></div><p class="s dim">${esc(x[5])}</p><div class="row">${shown(x) ? `<button data-go="${x[1]}">${esc(BY[x[1]].name)}</button>` : ''}${videoLinks(x[1], x[0])}</div></div>`).join('')}</div>`;
+    <div class="list">${d.x.map(x => `<div style="display:grid;gap:8px"><div class="row" style="flex-wrap:nowrap;align-items:start"><b class="grow">${esc(x[0])}</b><span class="dim s" style="flex:none">${x[2] === '-' ? '' : esc(x[2]) + ' × '}${esc(x[3])}</span></div><p class="s dim">${esc(x[5])}</p><div class="row">${shown(x) ? `<button data-go="${x[1]}">${esc(BY[x[1]].name)}</button>` : ''}${videoLinks(x[1], x[0])}</div></div>`).join('')}</div><div><button class="t s" data-nm="1">Change name</button></div>`;
   $('dl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
     if (D.pr) { const [a,c] = D.pr.split(',').map(Number); return openProg(a, c); }
     if (D.go) { Floor?.focus(D.go); return openMachine(D.go); }
+    if (D.nm) return askName();
+    if (D.to) return switchTo(D.to, p.v);
+    if (D.back) return switchTo(mine.prev);
     if (D.map) return showOnMap(d.x.filter(shown).map(x => x[1]), d.t);
     $('dlg').close(); };
   if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0;
 }
-$('progs').onclick = () => openProg(S.prog);
+$('progs').onclick = () => mine.name ? openProg(myProg()) : askName();
 function openMachine(id) { $('hint').hidden = true;
   const m = BY[id], out = isOut(id), alt = swaps(id), last = TRAINING && lastDone(id);
   $('dl').innerHTML = `<div class="row" style="flex-wrap:nowrap;align-items:start"><h2>${esc(m.name)}</h2><button data-a="x">Close</button></div>
@@ -256,5 +292,6 @@ async function saveShift(zone, v) {
   const id = 'sec-' + zone; LAYOUT = {...LAYOUT}; if (v) LAYOUT[id] = v; else delete LAYOUT[id]; Floor?.place();
   if (db) return send(() => v ? db.doc('layout/' + id).set(v) : db.doc('layout/' + id).delete());
 }
-syncCopies(); drawMap(); drawStaff();
+syncCopies(); drawMap(); drawStaff(); drawMine();
+if (myProg() >= 0 && !mine.name) askName();
 if (TRAINING && S.active) $('resume').hidden = false;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>District A gym map</title>
-<meta name="description" content="Find any machine at District A gym in Portlaoise, with setup tips, how-to videos and training programmes.">
+<meta name="description" content="Find any machine at District A gym in Portlaoise, with setup tips and how-to videos.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap">
 <style>
@@ -24,7 +24,7 @@ a{color:inherit}[hidden]{display:none!important}.dim{color:var(--dim)}.s{font-si
 
 <style>
 header{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:3px solid var(--red);flex:none}
-header h1{font-size:26px;letter-spacing:-.3px;flex:1}
+header h1{font-size:26px;letter-spacing:-.3px;flex:1;white-space:nowrap}#progs{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow-y:auto}
 .wrap{max-width:860px;margin:auto;padding:24px 16px 40px;display:grid;gap:28px}
@@ -33,7 +33,7 @@ nav button{background:none;border-radius:0;min-height:54px;font:700 17px "Roboto
 nav.four{grid-template-columns:repeat(4,1fr)}
 nav button[aria-current=page]{color:#fff;border-color:var(--red)}
 </style>
-<header><h1>District A</h1><button id="resume" class="p" hidden>Back to workout</button><button id="progs">Programmes</button></header>
+<header><h1>District A</h1><button id="resume" class="p" hidden>Back to workout</button><button id="progs" class="p" hidden></button></header>
 <main>
 
 <style>
@@ -134,8 +134,9 @@ dialog h2{font-size:30px;flex:1}
 <dialog id="dlg" aria-label="Machine details"><div id="dl"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="data.js?v=9ef14e1a"></script>
+<script src="versions.js?v=f419809f"></script>
 <script src="saved.js?v=fb8c6ea5"></script>
-<script src="app.js?v=00389754"></script>
+<script src="app.js?v=db6c0387"></script>
 <script src="three.min.js?v=9274bbce"></script>
 <script src="floor.js?v=c4d90551"></script>
 </body></html>
