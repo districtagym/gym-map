@@ -95,12 +95,27 @@ const videoLinks = (id, ex) => videosFor(id, ex).map(([v,t]) => `<a class="link 
 const progName = p => `${p.who}’s ${p.n}`;
 // Personal programme. A QR code opens the map with ?p=women-3-day; the phone remembers the programme and first name.
 // Without either, the map shows no programmes.
-const slug = p => (p.who + '-' + p.n).toLowerCase(), MINE = 'district-a-mine';
+const MINE = 'district-a-mine';
 let mine = {}; try { mine = JSON.parse(localStorage.getItem(MINE) || '{}') || {}; } catch {}
 const keepMine = () => { try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch {} };
-const asked = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
-if (PROGRAMMES.some(p => slug(p) === asked)) { if (mine.p !== asked) { mine.p = asked; keepMine(); } }
-const myProg = () => PROGRAMMES.findIndex(p => slug(p) === mine.p);
+// The member stays on the version they were given (mine.v). &v= puts them on a set version, for coaches.
+// The address then keeps &from=, used only if the phone has forgotten, so a home screen link finds the right version.
+const ask = new URLSearchParams(location.search), asked = (ask.get('p') || '').toLowerCase(), has = (s,v) => versionsOf(s).some(([p]) => p.v === v);
+if (mine.p && !mine.v) mine.v = FIRST; // saved before versions existed
+if (versionsOf(asked).length) {
+  const set = ask.get('v'), from = ask.get('from');
+  if (has(asked, set)) { if (mine.p !== asked || mine.v !== set) delete mine.prev; mine.p = asked; mine.v = set; }
+  else if (mine.p !== asked) { mine.p = asked; mine.v = has(asked, from) ? from : versionsOf(asked)[0][0].v; delete mine.prev; }
+}
+const keepLink = () => { if (mine.p) try { history.replaceState(null, '', `?p=${mine.p}&from=${mine.v}`); } catch {} };
+if (mine.p) { keepMine(); keepLink(); }
+const myProg = () => { const vs = versionsOf(mine.p); return vs.length ? (vs.find(([p]) => p.v === mine.v) || vs[0])[1] : -1; };
+function switchTo(v, prev) { mine.v = v; if (prev) mine.prev = prev; else delete mine.prev; keepMine(); keepLink(); openProg(myProg()); toast(`You’re on the ${monthOf(v)} version`); }
+function versionNote(p) {
+  const top = versionsOf(slug(p))[0][0];
+  if (top.v > p.v) return `<div class="alert" style="display:grid;gap:10px"><b>There’s a newer version, ${monthOf(top.v)}</b><span>${esc(top.note)}</span><span>You can stay on yours for as long as you like.</span><div><button class="p" style="color:#fff" data-to="${top.v}">Switch to the new one</button></div></div>`;
+  return mine.prev ? `<div><button class="t s" data-back="1">Go back to my ${monthOf(mine.prev)} version</button></div>` : '';
+}
 const myTitle = () => mine.name ? `${mine.name}’s programme` : 'My programme';
 function drawMine() { $('progs').hidden = myProg() < 0; $('progs').textContent = myTitle(); }
 function askName() {
@@ -117,7 +132,8 @@ function inProgs(id) {
 function openProg(i, day = 0) {
   S.prog = i; save(); const p = PROGRAMMES[i] || PROGRAMMES[0], d = p.days[day], shown = x => BY[x[1]] && !gone(x[1]);
   $('dl').innerHTML = `<div class="row" style="flex-wrap:nowrap;align-items:start"><h2>${esc(myTitle())}</h2><button data-x="1">Close</button></div>
-    <p class="dim">${esc(progName(p))}, ${esc(p.focus.toLowerCase())}</p>
+    <p class="dim">${esc(progName(p))}, ${esc(p.focus.toLowerCase())}. ${monthOf(p.v)} version.</p>
+    ${versionNote(p)}
     ${p.days.length > 1 ? `<div class="row">${p.days.map((q,k) => `<button data-pr="${i},${k}" aria-pressed="${k === day}">${esc(q.t.split(':')[0])}</button>`).join('')}</div>` : ''}
     <div class="row"><h3 class="grow">${esc(d.t)}</h3><button class="p" data-map="1">Show on map</button></div>
     <div class="list">${d.x.map(x => `<div style="display:grid;gap:8px"><div class="row" style="flex-wrap:nowrap;align-items:start"><b class="grow">${esc(x[0])}</b><span class="dim s" style="flex:none">${x[2] === '-' ? '' : esc(x[2]) + ' × '}${esc(x[3])}</span></div><p class="s dim">${esc(x[5])}</p><div class="row">${shown(x) ? `<button data-go="${x[1]}">${esc(BY[x[1]].name)}</button>` : ''}${videoLinks(x[1], x[0])}</div></div>`).join('')}</div><div><button class="t s" data-nm="1">Change name</button></div>`;
@@ -125,6 +141,8 @@ function openProg(i, day = 0) {
     if (D.pr) { const [a,c] = D.pr.split(',').map(Number); return openProg(a, c); }
     if (D.go) { Floor?.focus(D.go); return openMachine(D.go); }
     if (D.nm) return askName();
+    if (D.to) return switchTo(D.to, p.v);
+    if (D.back) return switchTo(mine.prev);
     if (D.map) return showOnMap(d.x.filter(shown).map(x => x[1]), d.t);
     $('dlg').close(); };
   if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0;

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>District A programme versions (test)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0c0c0d;color:#fff;font:16px/1.45 Roboto,Arial,sans-serif}
+header{padding:14px 16px;border-bottom:3px solid #e31e26}h1,h2,h3{font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.1;margin:0}
+h1{font-size:26px}h2{font-size:28px}h3{font-size:20px}p{margin:0}.dim{color:#b4b4ba}.s{font-size:14px}
+main{max-width:760px;margin:auto;padding:24px 16px 48px;display:grid;gap:36px}
+section{display:grid;gap:12px}article{background:#19191b;border-radius:12px;padding:16px;display:grid;gap:12px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tag{background:#e31e26;font-weight:700;font-size:14px;padding:3px 10px;border-radius:5px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+ol{margin:4px 0 14px;padding:0;list-style:none;display:grid;gap:6px}li{display:flex;justify-content:space-between;gap:12px}li span:last-child{flex:none}
+.qr{background:#fff;border-radius:8px;width:200px;height:200px}.qr svg{display:block;width:100%;height:100%}
+</style></head><body>
+<header><h1>District A: programme versions</h1></header>
+<main id="m"></main>
+<script src="data.js"></script><script src="versions.js"></script><script src="qrcode.js"></script>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base = new URL('./', location.href).href;
+const qr = u => { const q = qrcode(0,'M'); q.addData(u); q.make(); return `<div class="qr">${q.createSvgTag({cellSize:4, margin:16, scalable:true})}</div>`; };
+const days = p => p.days.map(d => `<h3>${esc(d.t)}</h3><ol>${d.x.map(x => `<li><span>${esc(x[0])}</span><span class="dim">${x[2] === '-' ? '' : esc(x[2]) + ' × '}${esc(x[3])}</span></li>`).join('')}</ol>`).join('');
+document.getElementById('m').innerHTML = '<p class="dim">New members scan the code on the version marked “Latest”. To put someone back on an older version, open that version’s code and have them scan it.</p>' +
+  [...new Set(PROGRAMMES.map(slug))].map(s => { const vs = versionsOf(s).map(x => x[0]); return `<section><h2>${esc(vs[0].who)}’s ${esc(vs[0].n)}</h2>${vs.map((p,i) => `<article><div class="top"><h3>${monthOf(p.v)}</h3>${i ? '' : '<span class="tag">Latest</span>'}</div><p>${esc(p.note)}</p>
+  <details><summary>See the exercises</summary>${days(p)}</details><details><summary>${i ? 'Show the code to put a member back on this one' : 'Show the code for new members'}</summary>${qr(base + '?p=' + s + (i ? '&v=' + p.v : ''))}</details></article>`).join('')}</section>`; }).join('');
+</script></body></html>
