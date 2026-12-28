@@ -763,7 +763,7 @@
       for (const [w,h,d,x,y,z,k,t=0,round,rz=0,ry=0] of SH[sh].filter(Array.isArray)) { const g = (round === 2 ? new T.SphereGeometry(w/2,14,10) : round ? new T.CylinderGeometry(w/2,w/2,h,24) : new T.BoxGeometry(w,h,d)).toNonIndexed(); g.applyMatrix4(m.makeRotationFromEuler(e.set(t,ry,rz)).setPosition(x,y,z)); p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); col.setHex(k); for (let i = 0; i < g.attributes.position.count; i++) c.push(col.r,col.g,col.b); }
       const g = new T.BufferGeometry(); for (const [k,a] of [['position',p],['normal',n],['color',c]]) g.setAttribute(k, new T.Float32BufferAttribute(a,3)); return geo[sh] = g; };
     // Changing rooms: positions from the layout drawing, men's finishes from the owner's photos. f flips north/south for the women's
-    { const B = 0x232326, T1 = 0xb9b1a5, WH = 0xf2f2f0, LK = 0xd2d2ce, MR = 0x9fb4bf, rm = (z0,s,f,men) => { const Z = d => z0 + s*d, o = []; // d = metres from the locker wall
+    { const B = 0x232326, T1 = 0xadaca9, WH = 0xf2f2f0, LK = 0xd2d2ce, MR = 0x9fb4bf, rm = (z0,s,f,men) => { const Z = d => z0 + s*d, o = []; // d = metres from the locker wall
         const b = (w,h,dp,x,y,d,c,r) => o.push([w,h,dp,x,y,Z(d),c,0,r]);
         for (let c = 0; c < 8; c++) for (let r = 0; r < 4; r++) { b(.415,.35,.04,2.53+c*.435,.27+r*.37,.53,LK); b(.03,.05,.03,2.67+c*.435,.3+r*.37,.565,0x111113); }
         b(3.55,1.62,.48,4.06,.81,.27,B); // lockers
@@ -774,7 +774,7 @@
         for (const x of [1.03,1.98]) b(.04,1.35,1.6,x,.8,7.2,B); for (const x of [.18,.97,1.12,1.9]) b(x === .97 || x === 1.12 ? .14 : .2,1.35,.05,x,.8,6.42,B); for (const x of [.57,1.5]) { b(.04,1.3,.66,x-.33,.8,6.1,B); b(.36,.38,.5,x,.2,7.6,WH); b(.38,.35,.16,x,.55,7.88,WH); b(.03,.04,.12,x-.3,.8,5.85,G); } // cubicles, doors ajar
         b(1.1,.48,1.9,4.05,.25,2,0x2c2c30); if (men) { b(.36,.5,.3,2.65,.65,7.85,WH); b(.05,1.4,1,3.25,.8,7.5,B); }
         return o; };
-      const tile = [[5.9,.02,16.1,2.97,.045,15.72,0x8a8378]]; for (let x = .6; x < 5.9; x += .6) tile.push([.015,.022,16.1,x,.046,15.72,0x6d675e]); for (let z = 8.2; z < 23.8; z += .6) tile.push([5.9,.022,.015,2.97,.046,z,0x6d675e]);
+      const tile = [[5.9,.02,16.1,2.97,.045,15.72,0x7e7d7b]]; for (let x = .6; x < 5.9; x += .6) tile.push([.015,.022,16.1,x,.046,15.72,0x5f5e5c]); for (let z = 8.2; z < 23.8; z += .6) tile.push([5.9,.022,.015,2.97,.046,z,0x5f5e5c]);
       SH.changing = [...tile, ...rm(23.77,-1,0,true), ...rm(7.68,1,1,false)]; const m = new T.Mesh(build('changing'), new T.MeshLambertMaterial({vertexColors:true})); scene.add(m); }
     // Posing room, from the owner's photos: door, boxed tilted mirror and logo on the north wall, mirrors on the other three
     { const B = 0x26262a, MR = 0x9fb4bf, FR = 0x121214, o = [[5.84,.02,3.94,9,.045,25.05,0x161618]];
