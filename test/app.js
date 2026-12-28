@@ -3,11 +3,11 @@ const TRAINING = false; // true brings back the tabs (Map, Train, Progress, Staf
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MUSCLES = {chest:'Chest',back:'Back',shoulders:'Shoulders',biceps:'Biceps',triceps:'Triceps',core:'Core',quads:'Quads',hams:'Hamstrings',glutes:'Glutes',calves:'Calves',hips:'Inner & outer thigh',cardio:'Cardio'};
-const ZONES = {cardio:'Cardio',hyrox:'HYROX',legs:'Legs',glutes:'Glutes',back:'Back',chest:'Chest',shoulders:'Shoulders',arms:'Arms',core:'Core',cables:'Cables',free:'Free weights',room:'Furniture'};
+const ZONES = {cardio:'Cardio',hyrox:'Functional Area',legs:'Legs',glutes:'Glutes',back:'Back',chest:'Chest',shoulders:'Shoulders',arms:'Arms',core:'Core',cables:'Cables',free:'Free weights',room:'Furniture'};
 const ALL = MACHINES.map(([id,zone,name,shape,main,also,cue]) => ({id,zone,name,shape,main,also,cue}));
 for (const [id,name,shape] of FURNITURE) ALL.push({id, zone:'room', name, shape, main:[], also:[], cue:''});
 // The buttons use the section names on the floor (owner, 28 Dec 2026). Arms is two sections there: Biceps and Triceps.
-const SECTIONS = {glutes:'Glutes',legs:'Legs',chest:'Chest',shoulders:'Shoulders',back:'Back',biceps:'Biceps',triceps:'Triceps',core:'Abs / Core',cables:'Cables',free:'Free weights',cardio:'Cardio',hyrox:'HYROX'};
+const SECTIONS = {glutes:'Glutes',legs:'Legs',chest:'Chest',shoulders:'Shoulders',back:'Back',biceps:'Biceps',triceps:'Triceps',core:'Abs / Core',cables:'Cables',free:'Free weights',cardio:'Cardio',hyrox:'Functional Area'};
 // Machines outside the section that mainly train it light up in a paler red (owner, 28 Dec 2026)
 const TRAINS = {legs:['quads','hams','calves','hips']};
 const NOFILTER = ['cables','free','cardio','hyrox']; // named on the floor, but no button for them (owner, 28 Dec 2026)
@@ -56,7 +56,7 @@ $('resume').onclick = () => go('train');
 function lit() { // id -> 2 main, 1 also works
   const o = {};
   if (sel.ids) sel.ids.forEach(i => o[i] = 2);
-  else if (sel.q) live().forEach(m => { if ((m.name + ' ' + secName(m) + ' ' + ZONES[m.zone] + ' ' + m.main.map(k => MUSCLES[k]).join(' ')).toLowerCase().includes(sel.q)) o[m.id] = 2; });
+  else if (sel.q) live().forEach(m => { if ((m.name + ' ' + secName(m) + ' ' + ZONES[m.zone] + ' ' + m.zone + ' ' + m.main.map(k => MUSCLES[k]).join(' ')).toLowerCase().includes(sel.q)) o[m.id] = 2; });
   else if (sel.muscle) live().forEach(m => { if (secOf(m) === sel.muscle) o[m.id] = 2; else if (m.main.some(k => (TRAINS[sel.muscle] || [sel.muscle]).includes(k))) o[m.id] = 1; });
   return o;
 }
