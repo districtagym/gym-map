@@ -792,9 +792,9 @@
 
     // Labels
     const label = (t,x,y,z,cls='') => { const s = document.createElement('span'); s.textContent = t; s.className = cls; tags.append(s); return {s, v:new T.Vector3(x,y,z)}; };
-    const ROOMS = [['Cardio',12.6,8],['Free weights',32.1,2],['Chest',42,8.1],['Legs',18.6,16.6],['Glutes',16.8,2.9],['Core',18.2,6.2],['Arms',43.4,10.6],['Cables',32.1,11.6],['Back',35.4,17.9],['Shoulders',31,20.7],['HYROX',51.5,16.45],['Studio',54,4],['Reception',45.8,29.5],['Women’s changing',3,11.5],['Men’s changing',3,19.6],['Recovery',3,4.6],['Posing room',9,25],['Water and lockers',17,26],['Toilet',9,1.3],['Way in',44.2,25.4],['Staff',54.6,26]].map(([t,x,z]) => ({id:'room-' + t.toLowerCase().replace(/[^a-z]+/g,'-'), t, x, z}));
+    const ROOMS = [['Cardio',12.6,8],['Free weights',32.1,2],['Chest',42,8.1],['Legs',18.6,16.6],['Glutes',16.8,2.9],['Core',18.2,6.2],['Arms',43.4,10.6],['Cables',32.1,11.6],['Back',35.4,17.9],['Shoulders',31,20.7],['Functional Area',51.5,16.45],['Studio',54,4],['Reception',45.8,29.5],['Women’s changing',3,11.5],['Men’s changing',3,19.6],['Recovery',3,4.6],['Posing room',9,25],['Water and lockers',17,26],['Toilet',9,1.3],['Way in',44.2,25.4],['Staff',54.6,26]].map(([t,x,z]) => ({id:'room-' + t.toLowerCase().replace(/[^a-z]+/g,'-'), t, x, z}));
     let fixed = [], room = null; // room: the name being edited
-    const SECTION = {'room-cardio':'cardio','room-free-weights':'free','room-chest':'chest','room-legs':'legs','room-glutes':'glutes','room-core':'core','room-arms':'arms','room-cables':'cables','room-back':'back','room-shoulders':'shoulders','room-hyrox':'hyrox'};
+    const SECTION = {'room-cardio':'cardio','room-free-weights':'free','room-chest':'chest','room-legs':'legs','room-glutes':'glutes','room-core':'core','room-arms':'arms','room-cables':'cables','room-back':'back','room-shoulders':'shoulders','room-functional-area':'hyrox'};
     let nameOnly = false; // true: dragging a section name leaves its machines where they are
     const inSec = z => live().filter(m => m.zone === z);
     const roomNow = id => LABELS[id] || ROOMS.find(r => r.id === id);
@@ -832,7 +832,7 @@
       if (aed.s.classList.contains('near') !== c.r <= 34) { aed.s.classList.toggle('near', c.r <= 34); aed.bw = 0; }
       // Zoomed out on a phone: smaller names, training sections first, nudged a little so they all fit (owner, 28 Dec 2026)
       const sm = w < 700 && c.r > 45 && !editing; if (tags.classList.contains('sm') !== sm) { tags.classList.toggle('sm', sm); for (const l of [aed, ...fixed, ...extra, ...dims]) l.bw = 0; }
-      const lh = sm ? 12 : 22, gap = sm ? 2 : 4, train = l => /^(biceps|triceps|back|chest|shoulders|glutes|legs|cables|cardio|hyrox|abs|core|free weights)/i.test(l.s.textContent);
+      const lh = sm ? 12 : 22, gap = sm ? 2 : 4, train = l => /^(biceps|triceps|back|chest|shoulders|glutes|legs|cables|cardio|functional area|abs|core|free weights)/i.test(l.s.textContent);
       const later = l => sm && /^(staff|akirafix|reception|water|way in|posing room)/i.test(l.s.textContent); // these wait until zoomed in
       const seen = sm ? [...fixed].sort((a,b) => train(b) - train(a)) : fixed;
       for (const l of editing ? [aed, ...fixed, ...extra, ...dims] : [aed, ...extra, ...seen, ...dims]) { v.copy(l.v).project(cam); bw = l.bw ||= l.s.offsetWidth; let x0 = (v.x+1)/2*w, x = x0 < 0 || x0 > w ? x0 : Math.min(Math.max(x0,bw/2+4),Math.max(w-bw/2-4,bw/2+4)), y = (1-v.y)/2*h, off = v.z > 1 || x < -40 || x > w+40 || y < 0 || y > h, clash = (X,Y) => used.some(u => Math.abs(u[0]-X) < (u[2]+bw)/2 + gap && Math.abs(u[1]-Y) < lh), hit = off || clash(x,y);
