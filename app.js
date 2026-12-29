@@ -8,8 +8,6 @@ const ALL = MACHINES.map(([id,zone,name,shape,main,also,cue]) => ({id,zone,name,
 for (const [id,name,shape] of FURNITURE) ALL.push({id, zone:'room', name, shape, main:[], also:[], cue:''});
 // The buttons use the section names on the floor (owner, 28 Dec 2026). Arms is two sections there: Biceps and Triceps.
 const SECTIONS = {glutes:'Glutes',legs:'Legs',chest:'Chest',shoulders:'Shoulders',back:'Back',biceps:'Biceps',triceps:'Triceps',core:'Abs / Core',cables:'Cables',free:'Free weights',cardio:'Cardio',hyrox:'Functional Area'};
-// Machines outside the section that mainly train it light up in a paler red (owner, 28 Dec 2026)
-const TRAINS = {legs:['quads','hams','calves','hips']};
 const NOFILTER = ['cables','free','cardio','hyrox']; // named on the floor, but no button for them (owner, 28 Dec 2026)
 const secOf = m => m.zone === 'arms' ? (m.main[0] === 'triceps' ? 'triceps' : 'biceps') : m.zone, secName = m => SECTIONS[secOf(m)] || ZONES[m.zone];
 const BY = Object.fromEntries(ALL.map(m => [m.id, m]));
@@ -57,7 +55,7 @@ function lit() { // id -> 2 main, 1 also works
   const o = {};
   if (sel.ids) sel.ids.forEach(i => o[i] = 2);
   else if (sel.q) live().forEach(m => { if ((m.name + ' ' + secName(m) + ' ' + ZONES[m.zone] + ' ' + m.zone + ' ' + m.main.map(k => MUSCLES[k]).join(' ')).toLowerCase().includes(sel.q)) o[m.id] = 2; });
-  else if (sel.muscle) live().forEach(m => { if (secOf(m) === sel.muscle) o[m.id] = 2; else if (m.main.some(k => (TRAINS[sel.muscle] || [sel.muscle]).includes(k))) o[m.id] = 1; });
+  else if (sel.muscle) live().forEach(m => { if (secOf(m) === sel.muscle) o[m.id] = 2; });
   return o;
 }
 function drawMap(fit) {
@@ -68,10 +66,10 @@ function drawMap(fit) {
   const same = {}; if (!sel.ids) ms.forEach(m => (same[m.zone + m.name] ??= []).push(m));
   const cards = sel.ids ? ms : Object.values(same).map(g => g.find(m => !isOut(m.id)) || g[0]);
   const n = ms.filter(m => l[m.id] === 2).length;
-  $('rt').textContent = sel.ids ? sel.title : sel.q ? `${ms.length} found` : sel.muscle ? `${SECTIONS[sel.muscle]}: ${n} here` + (ms.length > n ? `, ${ms.length - n} elsewhere` : '') : 'Everything on the floor';
+  $('rt').textContent = sel.ids ? sel.title : sel.q ? `${ms.length} found` : sel.muscle ? `${SECTIONS[sel.muscle]}, ${n} on the floor` : 'Everything on the floor';
   // The list only shows once something is searched or picked, or when the 3D map can't run (owner, 28 Dec 2026)
   $('rc').hidden = !any; $('res').hidden = Floor?.editing || (!any && !$('ctl').hidden); if (any) $('hint').hidden = true;
-  $('cards').innerHTML = cards.map((m,i) => `<button data-id="${m.id}">${esc(m.name)}<small class="${isOut(m.id) ? 'bad' : ''}">${isOut(m.id) ? 'Out of order' : (same[m.zone + m.name]?.length > 1 ? same[m.zone + m.name].length + ' in ' : '') + secName(m) + (l[m.id] === 1 ? `, also works ${SECTIONS[sel.muscle].toLowerCase()}` : '')}</small></button>`).join('') || '<p class="dim" style="padding:8px 0">Nothing matches that. Try a shorter word.</p>';
+  $('cards').innerHTML = cards.map((m,i) => `<button data-id="${m.id}">${esc(m.name)}<small class="${isOut(m.id) ? 'bad' : ''}">${isOut(m.id) ? 'Out of order' : (same[m.zone + m.name]?.length > 1 ? same[m.zone + m.name].length + ' in ' : '') + secName(m)}</small></button>`).join('') || '<p class="dim" style="padding:8px 0">Nothing matches that. Try a shorter word.</p>';
   $('cards').scrollTo(0,0);
   Floor?.paint(l, sel.ids, !!any, fit);
 }
