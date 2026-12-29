@@ -14,8 +14,8 @@
     // Room shell
     const slab = (x0,z0,x1,z1,y,c) => { const m = new T.Mesh(new T.BoxGeometry(x1-x0, .1, z1-z0), new T.MeshLambertMaterial({color:c})); m.position.set((x0+x1)/2, y - .05, (z0+z1)/2); scene.add(m); };
     const box = (w,h,d,x,y,z,c,glow) => { const m = new T.Mesh(new T.BoxGeometry(w,h,d), glow ? new T.MeshBasicMaterial({color:c}) : new T.MeshLambertMaterial({color:c})); m.position.set(x,y,z); scene.add(m); };
-    const wall = (x0,z0,x1,z1,h=1.7,red) => { const w = Math.max(.16, x1-x0), d = Math.max(.16, z1-z0), x = (x0+x1)/2, z = (z0+z1)/2;
-      const a = new T.Mesh(new T.BoxGeometry(w,h,d), new T.MeshLambertMaterial({color:0x55565c, transparent:true, opacity:.6})); a.position.set(x,h/2,z); scene.add(a); box(w+.03,.07,d+.03,x,h,z,red ? 0xe31e26 : 0xa9aab0,true); };
+    const wall = (x0,z0,x1,z1,h=1.7) => { const w = Math.max(.16, x1-x0), d = Math.max(.16, z1-z0), x = (x0+x1)/2, z = (z0+z1)/2;
+      const a = new T.Mesh(new T.BoxGeometry(w,h,d), new T.MeshLambertMaterial({color:0x55565c, transparent:true, opacity:.6})); a.position.set(x,h/2,z); scene.add(a); box(w+.03,.07,d+.03,x,h,z,0xa9aab0,true); }; // all wall tops grey (owner, 29 Dec 2026); red only on the real strip by cardio
     slab(0,0,W,27.1,0,0x2b2b2e); slab(42.65,27.1,W,D,0,0x2b2b2e);
     slab(0,0,13.1,4.35,.02,0x74706a); slab(6,4.35,7.65,27.1,.02,0x74706a); slab(7.65,21.1,13.6,27.1,.02,0x74706a); slab(0,1.9,6,27.1,.03,0x3a3a3f); slab(7.65,0,13.1,2.6,.03,0x3a3a3f); slab(6,23,12,27.1,.03,0x3a3a3f); // bare concrete walkway round the cardio wall, with the rooms on top
     slab(7.7,4.4,15.2,21.05,.02,0x36363a); slab(47.45,0,W,8,.02,0x3a3a3f); slab(42.65,24.4,W,D,.02,0x3a3a3f); slab(42.65,24.4,48.6,D,.03,0x74706a); slab(48.6,31.7,54.2,D,.03,0x74706a); slab(13.6,24.95,42.65,27.1,.03,0x74706a); // concrete: reception, corridor, walkway to the changing rooms
