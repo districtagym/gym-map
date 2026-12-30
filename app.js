@@ -88,7 +88,7 @@ const swaps = id => { const m = BY[id], seen = new Set([m.name]); return live().
 function lastDone(id) { for (let i = S.hist.length - 1; i >= 0; i--) { const x = S.hist[i].ex.find(x => x.mid === id && x.sets.length); if (x) return x; } }
 const setTxt = s => (s[0] ? s[0] + ' kg × ' : '') + s[1];
 // ---- Videos and programmes
-const videosFor = (id, ex = '') => { const v = VIDEOS[BY[id]?.of || id] || [], k = /abduct/i.test(ex) ? 'Abductor' : /adduct/i.test(ex) ? 'Adductor' : ''; return ex && v.length > 1 ? [v.find(x => x[1] === k) || v[0]] : v; };
+const videosFor = (id, ex = '') => { const v = VIDEOS[BY[id]?.of || id] || [], k = /abduct/i.test(ex) ? 'Hip abduction' : /adduct/i.test(ex) ? 'Hip adduction' : ''; return ex && v.length > 1 ? [v.find(x => x[1] === k) || v[0]] : v; };
 const videoLinks = (id, ex) => videosFor(id, ex).map(([v,t]) => `<a class="link vid" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${v}">${!ex && t ? 'Watch: ' + t.toLowerCase() : 'Watch video'}</a>`).join('');
 const progName = p => `${p.who}’s ${p.n}`;
 // Personal programme. A QR code opens the map with ?p=women-3-day; the phone remembers the programme and first name.
