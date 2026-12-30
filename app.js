@@ -71,16 +71,19 @@ function drawMap(fit) {
   $('rc').hidden = !any; $('res').hidden = Floor?.editing || (!any && !$('ctl').hidden); if (any) $('hint').hidden = true;
   $('cards').innerHTML = cards.map((m,i) => `<button data-id="${m.id}">${esc(m.name)}<small class="${isOut(m.id) ? 'bad' : ''}">${isOut(m.id) ? 'Out of order' : (same[m.zone + m.name]?.length > 1 ? same[m.zone + m.name].length + ' in ' : '') + secName(m)}</small></button>`).join('') || '<p class="dim" style="padding:8px 0">Nothing matches that. Try a shorter word.</p>';
   $('cards').scrollTo(0,0);
-  Floor?.paint(l, sel.ids, !!any, fit);
+  Floor?.paint(sel.one ? onlyOne() : l, sel.ids, !!any, fit);
 }
+// Picking a machine from a section or search leaves only that machine red; the list stays (owner, 30 Dec 2026)
+const onlyOne = () => Object.fromEntries(live().filter(m => m.zone === BY[sel.one].zone && m.name === BY[sel.one].name).map(m => [m.id, 2]));
+function showMachine(id) { if (sel.muscle || sel.q) { sel.one = id; Floor?.paint(onlyOne(), null, true); } Floor?.focus(id); openMachine(id); }
 // Arrows show there are more sections to swipe to (owner, 28 Dec 2026)
 const arrows = () => { const c = $('chips'), max = c.scrollWidth - c.clientWidth; $('chl').hidden = c.scrollLeft < 8; $('chr').hidden = c.scrollLeft > max - 8; };
 $('chips').addEventListener('scroll', arrows, {passive:true}); new ResizeObserver(arrows).observe($('chips'));
 for (const [b,d] of [['chl',-1],['chr',1]]) $(b).onclick = () => $('chips').scrollBy({left:d*$('chips').clientWidth*.7, behavior:'smooth'});
-$('chips').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (!m) return; sel = {muscle: !sel.ids && !sel.q && sel.muscle === m ? null : m, ids:null, q:''}; $('find').value = ''; const x = $('chips').scrollLeft; drawMap(); $('chips').scrollLeft = x; };
+$('chips').onclick = e => { const m = e.target.closest('button')?.dataset.m; if (!m) return; sel = {muscle: !sel.ids && !sel.q && sel.muscle === m && !sel.one ? null : m, ids:null, q:''}; $('find').value = ''; const x = $('chips').scrollLeft; drawMap(); $('chips').scrollLeft = x; };
 $('find').oninput = e => { sel = {muscle:null, ids:null, q:e.target.value.trim().toLowerCase()}; drawMap(); };
 $('rc').onclick = () => { sel = {muscle:null, ids:null, q:''}; $('find').value = ''; drawMap(true); };
-$('cards').onclick = e => { const id = e.target.closest('button')?.dataset.id; if (id) { Floor?.focus(id); openMachine(id); } };
+$('cards').onclick = e => { const id = e.target.closest('button')?.dataset.id; if (id) showMachine(id); };
 function showOnMap(ids, title) { sel = {muscle:null, q:'', ids:[...new Set(ids)], title}; $('find').value = ''; $('dlg').close(); go('map'); drawMap(true); }
 
 // ---- Machine sheet
@@ -160,7 +163,7 @@ function openMachine(id) { $('hint').hidden = true;
   $('dl').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pr) { const [i,d] = b.dataset.pr.split(',').map(Number); return openProg(i, d); }
-    if (b.dataset.go) { Floor?.focus(b.dataset.go); return openMachine(b.dataset.go); }
+    if (b.dataset.go) return showMachine(b.dataset.go);
     if (b.dataset.a === 'add') {
       if (S.active) { S.active.ex.push(blank(m)); toast('Added to this workout'); }
       else if (S.mine.includes(id)) { S.mine = S.mine.filter(i => i !== id); toast('Removed'); }

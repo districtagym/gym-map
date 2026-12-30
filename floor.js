@@ -869,7 +869,7 @@
       if (lasso) { const b = lasso; lasso = null; $('lasso').hidden = true; if (moved >= 6 && b.x2) { const v = new T.Vector3(), w = stage.clientWidth, h = stage.clientHeight; for (const id in obj) { if (!obj[id].visible) continue; v.copy(obj[id].position).setY(.6).project(cam); const x = (v.x+1)/2*w, y = (1-v.y)/2*h; if (x > b.x1 && x < b.x2 && y > b.y1 && y < b.y2) multi.add(id); } } return choose(null); }
       if (drag?.group) { const d = drag; drag = null; if (moved >= 6 && d.mx !== undefined) moveAll(d.group.map(m => [m.i, {x:m.x + d.mx, z:m.z + d.mz, r:m.r}]), d.group.map(m => [m.i, {x:m.x, z:m.z, r:m.r}])); else if (d.had) multi.delete(d.id); return choose(null); }
       if (drag) { const o = obj[drag.id], d = drag; drag = null; if (moved >= 6) { undo.push([d.id,d.was]); saveLayout(d.id, {x:+o.position.x.toFixed(2), z:+o.position.z.toFixed(2), r:o.rotation.y}); choose(d.id); } return; }
-      if (moved < 6 && !editing && e.type === 'pointerup') { const id = hitAt(e); if (id) { focus(id); openMachine(id); } } };
+      if (moved < 6 && !editing && e.type === 'pointerup') { const id = hitAt(e); if (id) showMachine(id); } };
     cv.onpointerup = cv.onpointercancel = up; cv.oncontextmenu = e => e.preventDefault();
     cv.addEventListener('wheel', e => { e.preventDefault(); touched = true; g.r *= Math.exp(e.deltaY*.0012); clamp(); draw(); }, {passive:false});
     const zoom = k => () => { touched = true; g.r *= k; clamp(); draw(); };
